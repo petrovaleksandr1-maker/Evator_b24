@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Клиент -->
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Клиент" android:textStyle="bold" android:textSize="14sp"
+            android:layout_marginBottom="4dp"/>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginBottom="8dp">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_client_search"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Имя или телефон" android:imeOptions="actionSearch"/>
+            <Button android:id="@+id/btn_select_client"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Найти" android:layout_marginStart="8dp"/>
+        </LinearLayout>
+
+        <TextView android:id="@+id/tv_selected_client"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Не выбран" android:textColor="?attr/colorPrimary"
+            android:layout_marginBottom="16dp"/>
+
+        <!-- Ресурс -->
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Мастер / кабинет" android:textStyle="bold" android:textSize="14sp"
+            android:layout_marginBottom="4dp"/>
+        <Spinner android:id="@+id/spinner_resource"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"/>
+
+        <!-- Услуга -->
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Услуга" android:textStyle="bold" android:textSize="14sp"
+            android:layout_marginBottom="4dp"/>
+        <Spinner android:id="@+id/spinner_service"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"/>
+
+        <!-- Дата и время -->
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Дата и время" android:textStyle="bold" android:textSize="14sp"
+            android:layout_marginBottom="4dp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginBottom="16dp">
+            <TextView android:id="@+id/tv_selected_date_time"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:text="Не выбрано"
+                android:textColor="?attr/colorPrimary" android:gravity="center_vertical"/>
+            <Button android:id="@+id/btn_pick_date_time"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Выбрать"/>
+        </LinearLayout>
+
+        <!-- Заметки -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="Заметки (необязательно)" android:layout_marginBottom="24dp">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_notes"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minLines="2" android:inputType="textMultiLine"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <Button android:id="@+id/btn_save"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Сохранить запись"
+            style="@style/Widget.Material3.Button"/>
+
+    </LinearLayout>
+</ScrollView>

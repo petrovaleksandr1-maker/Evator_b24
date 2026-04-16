@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.yourcompany.evotorb24">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Evotor permissions -->
+    <uses-permission android:name="ru.evotor.permission.RECEIPT_PRINT" />
+    <uses-permission android:name="ru.evotor.permission.PAYMENT" />
+
+    <application
+        android:name=".App"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.EvotorB24"
+        android:usesCleartextTraffic="true">
+
+        <!--
+            Идентификатор приложения в магазине Эватор.
+            Значение 94ff7819-5668-47cd-9803-c744d45e793c — это имя ключа meta-data,
+            заданное Эватор SDK. Значение android:value — UUID вашего приложения
+            из личного кабинета разработчика https://dev.evotor.ru
+            Замените на реальный UUID после регистрации приложения.
+        -->
+        <meta-data
+            android:name="94ff7819-5668-47cd-9803-c744d45e793c"
+            android:value="YOUR_APP_UUID_HERE" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Evotor app integration -->
+            <intent-filter>
+                <action android:name="ru.evotor.intent.action.SELL" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            BroadcastReceiver для получения настроек из Личного кабинета Эватор.
+            Эватор SDK отправляет Intent с настройками при установке/обновлении приложения.
+            Настройки задаются в ЛК: https://dev.evotor.ru → Приложения → Настройки
+        -->
+        <receiver
+            android:name=".evotor.EvotorSettingsReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="ru.evotor.intent.action.SETTINGS_UPDATED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- WorkManager для фоновой синхронизации -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup" />
+        </provider>
+
+    </application>
+</manifest>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Эватор + Битрикс24</string>
+    <string name="nav_schedule">Расписание</string>
+    <string name="nav_payment">Оплата</string>
+    <string name="new_appointment">Новая запись</string>
+    <string name="save">Сохранить</string>
+    <string name="cancel">Отмена</string>
+    <string name="pay">Оплатить</string>
+    <string name="refund">Возврат</string>
+    <string name="client_not_selected">Клиент не выбран</string>
+    <string name="search_client">Поиск клиента</string>
+    <string name="select_resource">Выберите мастера/кабинет</string>
+    <string name="select_service">Выберите услугу</string>
+    <string name="select_datetime">Выберите дату и время</string>
+    <string name="payment_success">Оплата проведена</string>
+    <string name="payment_error">Ошибка оплаты</string>
+    <string name="sync_success">Синхронизация выполнена</string>
+</resources>

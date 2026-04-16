@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/scheduleFragment">
+
+    <fragment
+        android:id="@+id/scheduleFragment"
+        android:name="com.yourcompany.evotorb24.ui.schedule.ScheduleFragment"
+        android:label="Расписание"
+        tools:layout="@layout/fragment_schedule">
+        <action
+            android:id="@+id/action_schedule_to_new_appointment"
+            app:destination="@id/newAppointmentFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/newAppointmentFragment"
+        android:name="com.yourcompany.evotorb24.ui.appointment.NewAppointmentFragment"
+        android:label="Новая запись"
+        tools:layout="@layout/fragment_new_appointment">
+        <argument
+            android:name="resourceId"
+            app:argType="long"
+            android:defaultValue="-1" />
+        <argument
+            android:name="startTime"
+            app:argType="long"
+            android:defaultValue="-1" />
+        <action
+            android:id="@+id/action_new_appointment_to_payment"
+            app:destination="@id/paymentFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/paymentFragment"
+        android:name="com.yourcompany.evotorb24.ui.payment.PaymentFragment"
+        android:label="Оплата"
+        tools:layout="@layout/fragment_payment">
+        <argument
+            android:name="appointmentId"
+            app:argType="long" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="com.yourcompany.evotorb24.ui.settings.SettingsFragment"
+        android:label="Настройки"
+        tools:layout="@layout/fragment_settings" />
+
+</navigation>

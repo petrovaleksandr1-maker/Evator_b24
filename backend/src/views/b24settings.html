@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Настройки — Эватор + Битрикс24</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            padding: 20px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+        h1 { font-size: 20px; margin-bottom: 4px; }
+        h2 { font-size: 15px; margin-bottom: 12px; color: #555; font-weight: 600; }
+        .subtitle { font-size: 13px; color: #888; margin-bottom: 20px; }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .status-ok { background: #e6f4ea; color: #1e7e34; }
+        .status-err { background: #fdecea; color: #c62828; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; }
+        .dot-ok { background: #34a853; }
+        .dot-err { background: #ea4335; }
+        .info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: #888; }
+        .info-value { font-weight: 500; word-break: break-all; text-align: right; max-width: 60%; }
+        .btn {
+            display: inline-block;
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: opacity 0.15s;
+        }
+        .btn:hover { opacity: 0.85; }
+        .btn-primary { background: #0070f3; color: #fff; }
+        .btn-secondary { background: #f0f0f0; color: #333; }
+        .btn-danger { background: #ea4335; color: #fff; }
+        .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+        .field { margin-bottom: 14px; }
+        .field label { display: block; font-size: 13px; color: #555; margin-bottom: 4px; }
+        .field input, .field select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .field input:focus, .field select:focus { outline: none; border-color: #0070f3; }
+        .copy-row { display: flex; gap: 8px; }
+        .copy-row input { flex: 1; background: #f9f9f9; }
+        .alert { padding: 10px 14px; border-radius: 6px; font-size: 13px; margin-bottom: 14px; }
+        .alert-success { background: #e6f4ea; color: #1e7e34; }
+        .alert-error { background: #fdecea; color: #c62828; }
+        #alert { display: none; }
+        .spinner { display: none; width: 16px; height: 16px; border: 2px solid #ccc; border-top-color: #0070f3; border-radius: 50%; animation: spin 0.6s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading .spinner { display: inline-block; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Эватор + Битрикс24</h1>
+    <p class="subtitle">Интеграция кассы Эватор с CRM Битрикс24</p>
+
+    <div id="status-block">
+        <span class="status-badge status-err" id="status-badge">
+            <span class="dot dot-err" id="status-dot"></span>
+            <span id="status-text">Загрузка...</span>
+        </span>
+    </div>
+
+    <div id="alert" class="alert"></div>
+</div>
+
+<!-- Блок подключения к Б24 -->
+<div class="card" id="card-connect">
+    <h2>Подключение к Битрикс24</h2>
+    <div id="info-connected" style="display:none">
+        <div class="info-row"><span class="info-label">Портал</span><span class="info-value" id="info-domain">—</span></div>
+        <div class="info-row"><span class="info-label">Member ID</span><span class="info-value" id="info-member">—</span></div>
+        <div class="info-row"><span class="info-label">Токен действителен до</span><span class="info-value" id="info-expires">—</span></div>
+        <div class="btn-row">
+            <button class="btn btn-secondary" onclick="checkConnection()">Проверить соединение</button>
+        </div>
+    </div>
+    <div id="info-disconnected">
+        <p style="font-size:13px;color:#888;margin-bottom:14px;">
+            Приложение не подключено к Битрикс24. Нажмите кнопку ниже для авторизации.
+        </p>
+        <a class="btn btn-primary" id="btn-auth" href="#">Подключить Битрикс24</a>
+    </div>
+</div>
+
+<!-- Вебхук для Б24 -->
+<div class="card">
+    <h2>Исходящий вебхук Битрикс24</h2>
+    <p style="font-size:13px;color:#888;margin-bottom:12px;">
+        Укажите этот URL в настройках исходящего вебхука Б24 для получения изменений в реальном времени.<br>
+        <strong>События:</strong> ONCRMDEALUPDATE, ONCRMCONTACTADD, ONCRMCONTACTUPDATE
+    </p>
+    <div class="field">
+        <label>URL вебхука</label>
+        <div class="copy-row">
+            <input type="text" id="webhook-url" readonly>
+            <button class="btn btn-secondary" onclick="copyWebhook()">Копировать</button>
+        </div>
+    </div>
+</div>
+
+<!-- Настройки синхронизации -->
+<div class="card">
+    <h2>Настройки синхронизации</h2>
+    <div class="field">
+        <label>Интервал синхронизации (минуты)</label>
+        <select id="sync-interval">
+            <option value="5">5 минут</option>
+            <option value="10">10 минут</option>
+            <option value="15">15 минут</option>
+            <option value="30">30 минут</option>
+        </select>
+    </div>
+    <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveSettings()">
+            <span class="spinner" id="save-spinner"></span>
+            Сохранить
+        </button>
+    </div>
+</div>
+
+<script>
+    let settingsData = {};
+
+    async function loadData() {
+        try {
+            const r = await fetch('/b24/settings/data');
+            settingsData = await r.json();
+            renderStatus();
+        } catch(e) {
+            showAlert('Ошибка загрузки данных: ' + e.message, 'error');
+        }
+    }
+
+    function renderStatus() {
+        const { authorized, connection, backendUrl, authUrl, webhookUrl, syncInterval } = settingsData;
+
+        // Статус
+        const badge = document.getElementById('status-badge');
+        const dot = document.getElementById('status-dot');
+        const text = document.getElementById('status-text');
+        if (authorized && connection && !connection.is_expired) {
+            badge.className = 'status-badge status-ok';
+            dot.className = 'dot dot-ok';
+            text.textContent = 'Подключено';
+        } else {
+            badge.className = 'status-badge status-err';
+            dot.className = 'dot dot-err';
+            text.textContent = authorized ? 'Токен истёк' : 'Не подключено';
+        }
+
+        // Блок подключения
+        if (authorized && connection) {
+            document.getElementById('info-connected').style.display = 'block';
+            document.getElementById('info-disconnected').style.display = 'none';
+            document.getElementById('info-domain').textContent = connection.domain || '—';
+            document.getElementById('info-member').textContent = connection.member_id || '—';
+            const exp = connection.expires_at ? new Date(connection.expires_at).toLocaleString('ru') : '—';
+            document.getElementById('info-expires').textContent = exp;
+        } else {
+            document.getElementById('info-connected').style.display = 'none';
+            document.getElementById('info-disconnected').style.display = 'block';
+            document.getElementById('btn-auth').href = authUrl || '#';
+        }
+
+        // Вебхук URL
+        document.getElementById('webhook-url').value = webhookUrl || '';
+
+        // Интервал синхронизации
+        const sel = document.getElementById('sync-interval');
+        sel.value = String(syncInterval || 5);
+    }
+
+    async function checkConnection() {
+        try {
+            const r = await fetch('/oauth/status');
+            const data = await r.json();
+            if (data.authorized) {
+                showAlert('Соединение активно. Портал: ' + (data.connection?.domain || '—'), 'success');
+            } else {
+                showAlert('Соединение не установлено', 'error');
+            }
+        } catch(e) {
+            showAlert('Ошибка проверки: ' + e.message, 'error');
+        }
+    }
+
+    async function saveSettings() {
+        const btn = document.querySelector('[onclick="saveSettings()"]');
+        btn.classList.add('loading');
+        try {
+            const r = await fetch('/b24/settings/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ syncInterval: document.getElementById('sync-interval').value })
+            });
+            const data = await r.json();
+            if (data.success) showAlert('Настройки сохранены', 'success');
+            else showAlert('Ошибка сохранения', 'error');
+        } catch(e) {
+            showAlert('Ошибка: ' + e.message, 'error');
+        } finally {
+            btn.classList.remove('loading');
+        }
+    }
+
+    function copyWebhook() {
+        const input = document.getElementById('webhook-url');
+        input.select();
+        document.execCommand('copy');
+        showAlert('URL скопирован в буфер обмена', 'success');
+    }
+
+    function showAlert(msg, type) {
+        const el = document.getElementById('alert');
+        el.className = 'alert alert-' + (type === 'success' ? 'success' : 'error');
+        el.textContent = msg;
+        el.style.display = 'block';
+        setTimeout(() => { el.style.display = 'none'; }, 4000);
+    }
+
+    loadData();
+</script>
+</body>
+</html>
